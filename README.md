@@ -194,8 +194,18 @@ This project is licensed under the MIT License. See the `LICENSE` file for detai
 If you are using this package in your research, please consider citing the following paper:
 
 ```bibtex
-- Goswami, R., Garai, A., Sadhukhan, P., Ghosh, P., Chakraborty, T. (2025). "Shape Penalized Decision Forests for Imbalanced Data Classification". Submitted for Publication 
+@ARTICLE{11003049,
+  author={Goswami, Rahul and Garai, Aindrila and Sadhukhan, Payel and Ghosh, Palash and Chakraborty, Tanujit},
+  journal={IEEE Access}, 
+  title={Shape Penalized Decision Forests for Imbalanced Data Classification}, 
+  year={2025},
+  volume={13},
+  number={},
+  pages={86380-86395},
+  keywords={Forests;Shape;Training;Classification algorithms;Machine learning algorithms;Ensemble learning;Boosting;Robustness;Computational modeling;Adaptation models;Imbalanced data;ensemble learning;surface-to-volume ratio;tabular data;computational complexity},
+  doi={10.1109/ACCESS.2025.3569523}}
 ```
+- R. Goswami, A. Garai, P. Sadhukhan, P. Ghosh and T. Chakraborty, "Shape Penalized Decision Forests for Imbalanced Data Classification," in IEEE Access, vol. 13, pp. 86380-86395, 2025, doi: 10.1109/ACCESS.2025.3569523.
 
 ---
 
