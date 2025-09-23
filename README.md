@@ -4,6 +4,7 @@
 ![GitHub stars](https://img.shields.io/github/stars/yuvrajiro/imbalanced-spdf?style=flat-square)
 ![Python Version](https://img.shields.io/badge/python-%203.9-blue?style=flat-square)
 ![Read the Docs](https://img.shields.io/readthedocs/imbalanced-spdf?style=flat-square)
+[![PyPI Downloads](https://static.pepy.tech/personalized-badge/imbalanced-spdf?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/imbalanced-spdf)
 
 > A  rich documentation is available at [Read the Docs](https://imbalanced-spdf.readthedocs.io/en/latest/)
 
