@@ -1,0 +1,67 @@
+<svg viewBox="0 0 1200 240" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="imbalanced-spdf: decision forests that penalize the surface-to-volume ratio of the minority region"
+     preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1f1a"/>
+      <stop offset="0.55" stop-color="#0d2620"/>
+      <stop offset="1" stop-color="#0a1c18"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.74" cy="0.26" r="0.62">
+      <stop offset="0" stop-color="#1f9b78" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#1f9b78" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="238" rx="20" fill="url(#bg)" stroke="#1c3f36" stroke-width="1.5"/>
+  <rect x="1" y="1" width="1198" height="238" rx="20" fill="url(#glow)"/>
+
+  <!-- wordmark + tagline -->
+  <text x="62" y="104" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+        font-size="46" font-weight="700" fill="#eaf7f2" letter-spacing="-1">imbalanced<tspan fill="#D9542B">-</tspan>spdf</text>
+  <text x="64" y="140" font-family="system-ui, 'Segoe UI', Roboto, sans-serif"
+        font-size="18" fill="#93b6ab">Decision forests that regularize the shape of the decision set</text>
+
+  <!-- legend -->
+  <g font-family="system-ui, 'Segoe UI', Roboto, sans-serif" font-size="14.5">
+    <rect x="64" y="170" width="22" height="4" rx="2" fill="#D9542B"/>
+    <text x="94" y="178.5" fill="#9dbdb2">minority region</text>
+    <rect x="228" y="170" width="22" height="4" rx="2" fill="#3FA98A"/>
+    <text x="258" y="178.5" fill="#9dbdb2">majority region</text>
+  </g>
+
+  <!-- ── left panel: a fragmented minority region (high surface, penalized) ── -->
+  <g>
+    <rect x="618" y="50" width="212" height="132" rx="8" fill="#0f2b24" stroke="#28564a" stroke-width="1.4"/>
+    <g fill="#D9542B" fill-opacity="0.82">
+      <rect x="636" y="66"  width="34" height="30" rx="2"/>
+      <rect x="700" y="60"  width="28" height="26" rx="2"/>
+      <rect x="770" y="86"  width="32" height="28" rx="2"/>
+      <rect x="646" y="126" width="30" height="34" rx="2"/>
+      <rect x="734" y="132" width="36" height="28" rx="2"/>
+      <rect x="792" y="140" width="24" height="24" rx="2"/>
+    </g>
+    <text x="724" y="204" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace"
+          font-size="13" fill="#c98a6f">high S / V &#183; penalized</text>
+  </g>
+
+  <!-- arrow -->
+  <g stroke="#4c7d70" stroke-width="2" fill="none" stroke-linecap="round">
+    <line x1="848" y1="116" x2="884" y2="116"/>
+    <path d="M876 109 L884 116 L876 123"/>
+  </g>
+
+  <!-- ── right panel: one compact minority region (low surface, chosen) ── -->
+  <g>
+    <rect x="902" y="50" width="212" height="132" rx="8" fill="#0f2b24" stroke="#28564a" stroke-width="1.4"/>
+    <rect x="962" y="76" width="98" height="82" rx="3" fill="#D9542B" fill-opacity="0.88"/>
+    <g stroke="#3FA98A" stroke-width="1.6" stroke-opacity="0.55">
+      <line x1="962" y1="50" x2="962" y2="182"/>
+      <line x1="1060" y1="50" x2="1060" y2="182"/>
+      <line x1="962" y1="76" x2="1114" y2="76"/>
+      <line x1="962" y1="158" x2="1114" y2="158"/>
+    </g>
+    <text x="1008" y="204" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace"
+          font-size="13" fill="#7fc4ac">low S / V &#183; chosen</text>
+  </g>
+</svg>

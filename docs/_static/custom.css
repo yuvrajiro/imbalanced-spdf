@@ -1,0 +1,89 @@
+/* imbalanced-spdf — pydata-sphinx-theme accent overrides
+   (forest green for the partition, coral for the minority region) */
+
+html[data-theme="light"] {
+  --pst-color-primary: #14604B;
+  --pst-color-primary-highlight: #1B7A5F;
+  --pst-color-secondary: #C0471F;
+  --pst-color-link: #1B7A5F;
+  --pst-color-link-hover: #14604B;
+  --pst-color-inline-code: #B04A22;
+  --pst-color-target: #f6e3db;
+}
+html[data-theme="dark"] {
+  --pst-color-primary: #4FBF9C;
+  --pst-color-primary-highlight: #7FD6BB;
+  --pst-color-secondary: #E8734B;
+  --pst-color-link: #5FC7A6;
+  --pst-color-link-hover: #7FD6BB;
+  --pst-color-inline-code: #EE8A62;
+}
+
+/* ---- home hero ---- */
+.hero-eyebrow {
+  font-family: var(--pst-font-family-monospace);
+  font-size: .74rem; letter-spacing: .16em; font-weight: 600;
+  color: var(--pst-color-primary-highlight); margin-bottom: .3rem;
+}
+
+/* cards a touch tighter */
+.sd-card { border-radius: 12px; transition: transform .16s ease, box-shadow .16s ease; }
+.sd-card:hover { transform: translateY(-2px); }
+.sd-card-title { font-size: 1.02rem; }
+
+/* code blocks: rounded, subtle */
+div.highlight { border-radius: 10px; }
+.bd-content pre { border-radius: 10px; }
+
+/* logo wordmark spacing */
+.navbar-brand .title {
+  font-family: var(--pst-font-family-monospace); font-weight: 700; letter-spacing: -.01em;
+}
+
+/* tables: tabular figures so the benchmark columns line up */
+table.table td, table.table th { font-variant-numeric: tabular-nums; }
+
+/* remove the (now empty) left section-navigation column on every page */
+.bd-sidebar-primary { display: none !important; }
+.bd-main .bd-content { justify-content: center; }
+
+/* ---- hero banner ---- */
+.hero-banner {
+  display: block; width: 100%; height: auto; margin: 0.2rem 0 1.6rem;
+  border-radius: 18px; box-shadow: 0 18px 44px -20px rgba(8, 30, 24, 0.55);
+}
+
+/* ---- the three ensemble cards ---- */
+.model-cards { margin: 0.4rem 0 1.6rem; }
+.model-card {
+  border-radius: 14px; border-top-width: 3px;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.model-card:hover { transform: translateY(-3px); }
+.model-card-bag { border-top-color: var(--pst-color-primary); }
+.model-card-boost { border-top-color: var(--pst-color-secondary); }
+.model-card .sd-card-title {
+  font-family: var(--pst-font-family-monospace); font-size: 1.05rem; letter-spacing: -.01em;
+}
+.model-card-bag .sd-card-title { color: var(--pst-color-primary); }
+.model-card-boost .sd-card-title { color: var(--pst-color-secondary); }
+.model-card .sd-card-body > p:first-of-type {   /* the one-line summary */
+  font-family: var(--pst-font-family-monospace); font-size: .92rem;
+  background: var(--pst-color-surface); border: 1px solid var(--pst-color-border);
+  border-radius: 8px; padding: 7px 10px; margin-bottom: .7rem; overflow-x: auto;
+}
+
+/* ---- performance cards ---- */
+.perf-cards { margin: 1rem 0 1.4rem; }
+.perf-card { text-align: center; border-radius: 14px; }
+.perf-card .sd-card-header {
+  border: 0; background: transparent; padding: 1.1rem 1rem 0;
+  font-size: 2.5rem; font-weight: 780; letter-spacing: -.03em; line-height: 1;
+  color: var(--pst-color-primary); font-variant-numeric: tabular-nums;
+}
+.perf-card:nth-child(2) .sd-card-header { color: var(--pst-color-secondary); }
+.perf-card .sd-card-body {
+  color: var(--pst-color-text-muted); font-size: .95rem; padding: .55rem 1rem 1.1rem;
+}
+.perf-table { font-variant-numeric: tabular-nums; }
+.perf-table td:last-child, .perf-table th:last-child { text-align: right; }

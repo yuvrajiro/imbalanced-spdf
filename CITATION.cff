@@ -1,0 +1,65 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite both the software and the paper."
+title: "imbalanced-spdf: Shape Penalized Decision Forests for Imbalanced Data Classification"
+abstract: >-
+  A tree ensemble for imbalanced classification that penalizes the
+  surface-to-volume ratio of the predicted minority region, regularizing the
+  decision set by its geometry rather than only by its purity. Provides
+  bagging (SPBaDF) and boosting (SPBoDF) forests
+  over a scikit-learn compatible SVRTree base learner, with a Cython
+  accelerated split search.
+type: software
+license: MIT
+repository-code: "https://github.com/yuvrajiro/imbalanced-spdf"
+url: "https://imbalanced-spdf.readthedocs.io"
+keywords:
+  - imbalanced data
+  - ensemble learning
+  - decision trees
+  - surface-to-volume regularization
+  - scikit-learn
+authors:
+  - family-names: Goswami
+    given-names: Rahul
+    email: yuvrajiro@gmail.com
+  - family-names: Garai
+    given-names: Aindrila
+  - family-names: Sadhukhan
+    given-names: Payel
+  - family-names: Ghosh
+    given-names: Palash
+  - family-names: Chakraborty
+    given-names: Tanujit
+preferred-citation:
+  type: article
+  title: "Shape Penalized Decision Forests for Imbalanced Data Classification"
+  journal: "IEEE Access"
+  volume: 13
+  start: 86380
+  end: 86395
+  year: 2025
+  doi: "10.1109/ACCESS.2025.3569523"
+  url: "https://doi.org/10.1109/ACCESS.2025.3569523"
+  authors:
+    - family-names: Goswami
+      given-names: Rahul
+    - family-names: Garai
+      given-names: Aindrila
+    - family-names: Sadhukhan
+      given-names: Payel
+    - family-names: Ghosh
+      given-names: Palash
+    - family-names: Chakraborty
+      given-names: Tanujit
+references:
+  - type: article
+    title: "Classification Trees for Imbalanced Data: Surface-to-Volume Regularization"
+    authors:
+      - family-names: Zhu
+        given-names: Yichen
+      - family-names: Li
+        given-names: Cheng
+      - family-names: Dunson
+        given-names: David B.
+    journal: "Journal of the American Statistical Association"
+    year: 2023

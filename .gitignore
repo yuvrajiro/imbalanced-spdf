@@ -1,8 +1,6 @@
 /venv/
 /imbalanced_ensemble.egg-info/
 docs/user_guide/Trial.ipynb
-docs/user_guide/Decision Boundary.ipynb
-docs/user_guide/Simulation Study.ipynb
 docs/user_guide/fig
 *.egg-info/
 # Python cache files
@@ -22,3 +20,19 @@ imbalanced_spdf.egg-info
 imbalanced_spdf.egg-info
 imbalanced_spdf.egg-info
 dist
+
+# Build artifacts (Cython kernel)
+build/
+*.pyd
+*.so
+*.dll
+imbalanced_spdf/_scan.c
+
+# Sphinx build output
+docs/_build/
+
+# Study scratch (blog material, not part of the package)
+study/
+
+# Mechanism study (blog/paper material, not part of the package)
+study2/

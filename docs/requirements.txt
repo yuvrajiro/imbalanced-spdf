@@ -1,0 +1,10 @@
+# Documentation build dependencies
+sphinx>=7.2
+pydata-sphinx-theme>=0.15
+myst-nb>=1.0
+sphinx-design>=0.5
+sphinx-copybutton>=0.5
+# to re-execute the tutorial notebooks (the docs build itself uses stored outputs):
+matplotlib>=3.6
+ipykernel>=6
+# the package itself (for autodoc) is installed separately, e.g. `pip install -e .`

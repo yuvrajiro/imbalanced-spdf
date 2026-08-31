@@ -10,7 +10,9 @@ python:
 build:
   os: ubuntu-22.04
   tools:
-    python: "3.9"
+    # 3.11 so pip can resolve the current Sphinx line; the package itself
+    # still supports 3.9.
+    python: "3.11"
 
 sphinx:
    configuration: docs/conf.py

@@ -1,425 +1,294 @@
-from .tree import tree
-from .utils import most_common_label, bootstrap_sample, weight_update
-import pandas as pd
+"""Shape-penalized decision forests, built on scikit-learn's ensembles.
+
+Two estimators over the same base tree:
+
+    SPBaDF   bagging                (BaggingClassifier, bootstrap=True)
+    SPBoDF   boosting               (AdaBoostClassifier, SAMME)
+
+The 0.0.18 hand-rolled implementations are preserved in _legacy.py; see the
+note there on why these do not reproduce them.
+"""
+
+import warnings
+
 import numpy as np
-from collections import Counter
 from sklearn.base import BaseEstimator, ClassifierMixin
-from sklearn.utils.validation import check_X_y, check_array, check_is_fitted
+from sklearn.ensemble import AdaBoostClassifier, BaggingClassifier
 from sklearn.utils.multiclass import unique_labels
-from sklearn.utils import check_random_state
+from sklearn.utils.validation import check_array, check_is_fitted, check_X_y
+
+from ._classes import SVRTree
+from .tree import tree
+
+__all__ = ["SPBaDF", "SPBoDF"]
 
 
-
-def bootstrap_sample(X, y, rng):
-    """
-    Creates a bootstrap sample of the data.
-
-    Parameters
-    ----------
-    X : ndarray of shape (n_samples, n_features)
-        The input data.
-    y : ndarray of shape (n_samples,)
-        The target labels.
-    rng : numpy.random.Generator
-        Random number generator for sampling.
-
-    Returns
-    -------
-    X_samp : ndarray of shape (n_samples, n_valid_features)
-        Bootstrap sample of the data with constant features removed.
-    y_samp : ndarray of shape (n_samples,)
-        Bootstrap sample of the labels.
-    valid_features : list of int
-        Indices of non-constant features in the sample.
-    """
-    n_samples = X.shape[0]
-
-    # Sample rows with replacement using the random generator
-    row_indices = rng.choice(np.arange(n_samples), size=n_samples, replace=True)
-    X_samp = X[row_indices]
-    y_samp = y[row_indices]
-
-    # Identify valid features (columns with more than one unique value)
-    valid_features = [
-        i for i in range(X.shape[1]) if len(np.unique(X_samp[:, i])) > 1
-    ]
-    X_samp = X_samp[:, valid_features]
-
-    return X_samp, y_samp, valid_features
-
-
-def most_common_label(y):
-    """
-    Finds the most common label in the data.
+class _BaseSPDF(BaseEstimator, ClassifierMixin):
+    """Shared parameter surface, scaling and voting for the three ensembles.
 
     Parameters
     ----------
-    y : list or ndarray
-        Array of labels.
+    n_estimators : int, default 40
+        Number of trees.
 
-    Returns
-    -------
-    most_common : int
-        The most frequent label.
-    """
-    counter = Counter(y)
-    most_common = counter.most_common(1)[0][0]
-    return most_common
+    weight : float, default 1
+        Minority-class multiplier, ``lambda`` in the paper.
 
+    pen : float, default 0.0
+        Surface-to-volume penalty, ``alpha_n`` in the paper.
 
-class SPBaDF(BaseEstimator, ClassifierMixin):
-    """
-    Shape Penalty Bagging Decision Forest (SPBaDF)
+    max_leaf_nodes : int or None, default None
+        Leaf budget per tree. None reproduces the historical default of
+        ``int(2 * sqrt(n_samples) * 0.3333)``.
 
-    Implements a bagging ensemble using Shape Penalty Regularized Trees for
-    imbalanced_spdf classification. Each tree is trained on a bootstrap sample
-    and uses a subset of non-constant features.
+    standardize : {'ensemble', 'tree'}, default 'ensemble'
+        Where the unit-box scaling happens. 'ensemble' scales once in fit;
+        'tree' scales inside each tree, as 0.0.18 did.
 
-    Parameters
-    ----------
-    n_trees : int, default=40
-        Number of trees in the ensemble.
+        This is a pure optimisation worth roughly 9-11%, not a modelling
+        choice. Measured over n from 60 to 2000 and pen from 0 to 0.5 the two
+        modes give identical trees: a bootstrap sample of any reasonable size
+        almost always contains the feature extremes, so its min/max match the
+        full sample's, and in any case the scaling is a monotone per-feature
+        map, which cannot reorder samples and so cannot move a threshold from
+        one side of a sample to the other. The penalty is likewise unaffected,
+        being measured in the unit box either way.
 
-    weight : int, default=1
-        Weight for the minority class, denoted as λ in the associated research paper.
+        The option is kept because that equivalence is an empirical
+        observation rather than a proof, and because it makes 0.0.18's scaling
+        behaviour reachable.
 
-    pen : int, default=0
-        Regularization penalty for controlling the complexity of the decision boundary.
+    max_features : int, float, 'sqrt', 'log2' or None, default None
+        Features considered *per split*, as in a random forest -- not column
+        subsampling of the whole tree.
 
-    maximal_leaves : int or float, default=None
-        Maximum number of leaves allowed for each tree. If `None`, it defaults to
-        `2 * np.sqrt(n_samples) * 0.3333` dynamically for each tree.
-
-    random_state : int, default=23
-        Random seed for reproducibility.
-
-    Attributes
-    ----------
-    trees : list
-        List of trained tree estimators.
-
-    considered_features : list of lists
-        List of feature subsets used for each tree.
-
-    classes_ : ndarray of shape (n_classes,)
-        Unique class labels observed during training.
+    n_trees, maximal_leaves : deprecated
+        Old names for n_estimators and max_leaf_nodes.
     """
 
-    def __init__(self, n_trees=40, weight=1, pen=0, maximal_leaves=None, random_state=23):
-        self.n_trees = n_trees
+    _ensemble_kind = None
+
+    def __init__(self, *, n_estimators=40, weight=1, pen=0.0, max_leaf_nodes=None,
+                 max_depth=None, min_samples_split=2, min_samples_leaf=1,
+                 min_leaf_weight=None, max_features=None, split_search='exact',
+                 max_bins=64,
+                 growth_policy='breadth-first', leaf_label='risk',
+                 standardize='ensemble', n_jobs=None, random_state=23,
+                 use_cython=None, n_trees=None, maximal_leaves=None):
+        self.n_estimators = n_estimators
         self.weight = weight
         self.pen = pen
-        self.maximal_leaves = maximal_leaves
+        self.max_leaf_nodes = max_leaf_nodes
+        self.max_depth = max_depth
+        self.min_samples_split = min_samples_split
+        self.min_samples_leaf = min_samples_leaf
+        self.min_leaf_weight = min_leaf_weight
+        self.max_features = max_features
+        self.split_search = split_search
+        self.max_bins = max_bins
+        self.growth_policy = growth_policy
+        self.leaf_label = leaf_label
+        self.standardize = standardize
+        self.n_jobs = n_jobs
         self.random_state = random_state
-        self.trees = []
-        self.considered_features = []
-
-    def fit(self, X, y):
-        """
-        Fits the SPBaDF ensemble on the training data.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Feature matrix for training.
-        y : ndarray of shape (n_samples,)
-            Target labels for training.
-
-        Returns
-        -------
-        self : SPBaDF
-            The fitted ensemble instance.
-        """
-        # Validate X and y
-        X, y = check_X_y(X, y)
-        self.classes_ = unique_labels(y)
-
-        # Validate hyperparameters
-        if not isinstance(self.n_trees, int) or self.n_trees <= 0:
-            raise ValueError("n_trees must be a positive integer.")
-        if not isinstance(self.weight, (int, float)) or self.weight <= 0:
-            raise ValueError("weight must be a positive number.")
-        if self.maximal_leaves is not None and (
-                not isinstance(self.maximal_leaves, (int, float)) or self.maximal_leaves <= 0
-        ):
-            raise ValueError("maximal_leaves must be a positive number or None.")
-
-        # Initialize attributes
-        self.trees = []
-        self.considered_features = []
-        rng = check_random_state(self.random_state)  # Random generator
-
-        for _ in range(self.n_trees):
-            # Create a bootstrap sample and remove constant features
-            X_samp, y_samp, valid_features = bootstrap_sample(X, y, rng)
-
-            # Compute maximal_leaves dynamically if not explicitly set
-            if self.maximal_leaves is None:
-                maximal_leaves = int(2 * np.sqrt(X_samp.shape[0]) * 0.3333)
-            else:
-                maximal_leaves = self.maximal_leaves
-
-            # Train a shape-penalized SVR tree
-            tr_svr = tree()
-            tr_svr.fit_sv(X_samp, y_samp, self.pen, weight=self.weight, maximal_leaves=maximal_leaves)
-
-            self.trees.append(tr_svr)
-            self.considered_features.append(valid_features)  # Store valid features for this tree
-
-        return self
-
-    def predict(self, X):
-        """
-        Predicts labels for input samples using the trained ensemble.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Input features for prediction.
-
-        Returns
-        -------
-        y_pred : ndarray of shape (n_samples,)
-            Predicted labels.
-        """
-        # Check if the classifier is fitted
-        check_is_fitted(self)
-
-        # Validate X
-        X = check_array(X)
-
-        tree_preds = []
-
-        for tree, valid_features in zip(self.trees, self.considered_features):
-            # Use only valid features for this tree
-            X_subset = X[:, valid_features]
-            tree_preds.append(tree.predict(X_subset))
-
-        # Aggregate predictions from all trees
-        tree_preds = np.array(tree_preds).T  # Shape: (n_samples, n_trees)
-        y_pred = np.array([most_common_label(preds) for preds in tree_preds])
-
-        return y_pred
-
-
-class SPBoDF(BaseEstimator, ClassifierMixin):
-    """
-    Shape Penalty Boosting Decision Forest (SPBoDF)
-
-    This class implements a boosting ensemble method for imbalanced_spdf data using
-    SVR (Surface-to-Volume Regularization) trees. The ensemble is trained to
-    optimize decision boundaries, balancing interpretability with generalization
-    by penalizing irregular decision surfaces.
-
-    Parameters
-    ----------
-    n_trees : int, default=40
-        The number of trees in the ensemble. Each tree represents one boosting round.
-
-    weight : float, default=1
-        Weight multiplier for the minority class to address class imbalance.
-        Denoted by λ in the associated research paper.
-
-    pen : float, default=0
-        Regularization penalty for controlling the shape of the decision set,
-        represented as α_n in the research paper.
-
-    maximal_leaves : int or float, default=None
-        Maximum number of leaves allowed for each tree. If `None`, defaults to
-        `2 * np.sqrt(n_samples) * 0.3333` dynamically for each boosting round.
-
-    random_state : int, default=23
-        Random seed for reproducibility.
-
-    Attributes
-    ----------
-    estimators_ : list
-        List of fitted tree estimators in the ensemble.
-
-    estimator_weights_ : list
-        List of weights associated with each tree in the ensemble.
-
-    columns_to_take_ : list
-        List of feature subsets selected for each tree, useful for analyzing feature importance.
-
-    classes_ : ndarray of shape (n_classes,)
-        Unique class labels observed during training.
-    """
-
-    def __init__(self, n_trees=40, weight=1, pen=0, maximal_leaves=None, random_state=23):
+        self.use_cython = use_cython
         self.n_trees = n_trees
-        self.weight = weight
-        self.pen = pen
         self.maximal_leaves = maximal_leaves
-        self.random_state = random_state
 
-    def fit(self, X, y):
-        """
-        Train the SPBoDF ensemble on the given dataset.
+    # ------------------------------------------------------------- internals
 
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Feature matrix for training.
+    def _resolve_deprecated(self):
+        n_estimators = self.n_estimators
+        if self.n_trees is not None:
+            warnings.warn("n_trees is deprecated and will be removed; use "
+                          "n_estimators instead.", FutureWarning, stacklevel=3)
+            n_estimators = self.n_trees
+        max_leaf_nodes = self.max_leaf_nodes
+        if self.maximal_leaves is not None:
+            warnings.warn("maximal_leaves is deprecated and will be removed; use "
+                          "max_leaf_nodes instead.", FutureWarning, stacklevel=3)
+            max_leaf_nodes = self.maximal_leaves
+        return n_estimators, max_leaf_nodes
 
-        y : ndarray of shape (n_samples,)
-            Target labels for training.
+    def _make_base(self, max_leaf_nodes, split_search):
+        return SVRTree(
+            pen=self.pen, weight=self.weight, max_leaf_nodes=max_leaf_nodes,
+            max_depth=self.max_depth, min_samples_split=self.min_samples_split,
+            min_samples_leaf=self.min_samples_leaf,
+            min_leaf_weight=self.min_leaf_weight, max_features=self.max_features,
+            split_search=split_search, max_bins=self.max_bins,
+            growth_policy=self.growth_policy, leaf_label=self.leaf_label,
+            ## scaling already done once in fit unless the caller asked for
+            ## the per-tree behaviour
+            standardize=(self.standardize == 'tree'),
+            random_state=self.random_state, use_cython=self.use_cython)
 
-        Returns
-        -------
-        self : SPBoDF
-            Returns the instance of the fitted ensemble.
-        """
-        # Validate X and y
+    def _build(self, base, n_estimators):
+        raise NotImplementedError
+
+    def _scale(self, X, fitting):
+        if self.standardize == 'tree':
+            return X
+        if fitting:
+            probe = tree()
+            scaled = probe.data_standardize(X, on_constant='unit')
+            self.scaler_ = probe.standardize_para
+            return scaled
+        shifts, multipliers = self.scaler_
+        return np.matmul(X + np.reshape(shifts, (1, X.shape[1])), multipliers)
+
+    # ------------------------------------------------------------------- API
+
+    def fit(self, X, y, sample_weight=None):
+        if self.standardize not in ('ensemble', 'tree'):
+            raise ValueError("standardize must be 'ensemble' or 'tree', got %r"
+                             % (self.standardize,))
         X, y = check_X_y(X, y)
         self.classes_ = unique_labels(y)
+        if self.classes_.shape[0] != 2:
+            raise ValueError(
+                "%s supports binary classification only; got %d classes"
+                % (type(self).__name__, self.classes_.shape[0]))
+        self.n_features_in_ = X.shape[1]
 
-        # Validate hyperparameters
-        if not isinstance(self.n_trees, int) or self.n_trees <= 0:
-            raise ValueError("n_trees must be a positive integer.")
-        if not isinstance(self.weight, (int, float)) or self.weight <= 0:
-            raise ValueError("weight must be a positive number.")
-        if self.maximal_leaves is not None and (
-                not isinstance(self.maximal_leaves, (int, float)) or self.maximal_leaves <= 0
-        ):
-            raise ValueError("maximal_leaves must be a positive number or None.")
+        n_estimators, max_leaf_nodes = self._resolve_deprecated()
+        if not isinstance(n_estimators, (int, np.integer)) or n_estimators <= 0:
+            raise ValueError("n_estimators must be a positive integer")
+        if not isinstance(self.weight, (int, float, np.number)) or self.weight <= 0:
+            raise ValueError("weight must be a positive number")
+        if max_leaf_nodes is not None and (
+                not isinstance(max_leaf_nodes, (int, float, np.number)) or max_leaf_nodes <= 0):
+            raise ValueError("max_leaf_nodes must be a positive number or None")
+        if max_leaf_nodes is None:
+            ## the historical per-tree default
+            max_leaf_nodes = int(2 * np.sqrt(X.shape[0]) * 0.3333)
 
-        # Initialize attributes
-        self.estimators_ = []
-        self.estimator_weights_ = []
-        self.columns_to_take_ = []
-        rng = check_random_state(self.random_state)  # Random generator for reproducibility
-
-        # Initialize sample weights
-        n_samples = X.shape[0]
-        sample_weight = np.full(n_samples, 1 / n_samples)
-
-        for i in range(self.n_trees):
-            # Boost one SVR tree
-            sample_weight, estimator_weight, _, selected_columns, estimator = self._boost_svr(
-                i, X, y, sample_weight, rng
-            )
-
-            # Update ensemble if boosting round is successful
-            if sample_weight is None:
-                break
-            self.estimator_weights_.append(estimator_weight)
-            self.columns_to_take_.append(selected_columns)
-            self.estimators_.append(estimator)
-            sample_weight /= np.sum(sample_weight)
-
-        # warning if the number of trees is less than n_trees
-        if len(self.estimators_) < self.n_trees:
-            print(f"Warning: Only {len(self.estimators_)} trees were trained, because the error rate was 0 or 1. Try with different random seed or bigger dataset.")
-
+        self.scaler_ = None
+        Xs = self._scale(X, fitting=True)
+        self.ensemble_ = self._build(self._make_base(max_leaf_nodes, self.split_search),
+                                     n_estimators)
+        self.ensemble_.fit(Xs, y, sample_weight=sample_weight)
+        self.estimators_ = self.ensemble_.estimators_
         return self
 
-    def predict(self, X):
+    def _vote_counts(self, X):
+        """Hard votes per class, one vote per tree.
+
+        BaggingClassifier would otherwise average the base estimators'
+        predict_proba, which for SVRTree is a leaf proportion rather than a
+        vote. The specification here is an unweighted vote fraction, so the
+        votes are counted explicitly.
         """
-        Predict labels for input samples using the trained ensemble.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            Input features for prediction.
-
-        Returns
-        -------
-        y_pred : ndarray of shape (n_samples,)
-            Predicted labels.
-        """
-        # Check if the classifier is fitted
-        check_is_fitted(self, ["estimators_", "estimator_weights_", "columns_to_take_"])
-
-        if len(self.estimators_) == 0:
-            raise ValueError("No trees were trained. Please fit the model first. If already fitted, try with different random seed or bigger dataset.")
-
-        # Validate X
+        check_is_fitted(self, "ensemble_")
         X = check_array(X)
+        if X.shape[1] != self.n_features_in_:
+            raise ValueError("X has %d features, but %s was fitted with %d"
+                             % (X.shape[1], type(self).__name__, self.n_features_in_))
+        Xs = self._scale(X, fitting=False)
 
-        prediction = np.zeros(X.shape[0])
+        features = getattr(self.ensemble_, 'estimators_features_', None)
+        counts = np.zeros((Xs.shape[0], self.classes_.shape[0]), dtype=float)
+        voters = 0
+        for i, est in enumerate(self.estimators_):
+            if not self._counts_as_voter(i):
+                continue
+            cols = features[i] if features is not None else slice(None)
+            pred = np.asarray(est.predict(Xs[:, cols]))
+            for k, cls in enumerate(self.classes_):
+                counts[pred == cls, k] += 1.0
+            voters += 1
+        return counts, voters
 
-        for alpha, tree, cols in zip(self.estimator_weights_, self.estimators_, self.columns_to_take_):
-            # Use only the relevant feature subset for this tree
-            prediction += alpha * (2 * tree.predict(X[:, cols]) - 1)
+    def _counts_as_voter(self, index):
+        return True
 
-        return (np.sign(prediction) + 1) / 2
+    def predict_proba(self, X):
+        """Fraction of trees voting for each class."""
+        counts, voters = self._vote_counts(X)
+        return counts / voters
 
-    def _boost_svr(self, iboost, X, y, sample_weight, rng):
+    def predict(self, X):
+        ## proba first: `self.classes_[...]` would evaluate classes_ before
+        ## predict_proba runs, so an unfitted estimator would raise
+        ## AttributeError instead of NotFittedError.
+        proba = self.predict_proba(X)
+        return self.classes_[proba.argmax(axis=1)]
+
+
+class SPBaDF(_BaseSPDF):
+    """Shape Penalty Bagging Decision Forest.
+
+    Trees are grown on bootstrap samples and vote. Equivalent to
+    ``BaggingClassifier(SVRTree(...), bootstrap=True)`` with an unweighted
+    vote instead of averaged leaf proportions.
+    """
+
+    _ensemble_kind = 'bagging'
+
+    def _build(self, base, n_estimators):
+        return BaggingClassifier(
+            estimator=base, n_estimators=n_estimators, bootstrap=True,
+            bootstrap_features=False, max_features=1.0,
+            n_jobs=self.n_jobs, random_state=self.random_state)
+
+
+class SPBoDF(_BaseSPDF):
+    """Shape Penalty Boosting Decision Forest.
+
+    AdaBoost-SAMME over shape-penalized trees. Unlike the 0.0.18
+    implementation, which resampled according to the sample weights, SAMME
+    passes them to ``SVRTree.fit`` directly.
+
+    ``predict`` uses AdaBoost's alpha-weighted vote, which is the algorithm.
+    ``predict_proba`` is the unweighted vote fraction as specified, so the two
+    can disagree; ``decision_function`` exposes the alpha-weighted score.
+    """
+
+    _ensemble_kind = 'boosting'
+
+    def _counts_as_voter(self, index):
+        """Exclude rounds AdaBoost gave zero weight.
+
+        When boosting terminates early sklearn still leaves those estimators
+        in estimators_, but they contribute nothing to the model. Counting
+        them would dilute the vote fraction with learners the algorithm
+        discarded.
         """
-        Perform one boosting step using an SVR tree.
+        return self.ensemble_.estimator_weights_[index] > 0
 
-        Parameters
-        ----------
-        iboost : int
-            Boosting round index.
+    def __init__(self, *, learning_rate=1.0, **kwargs):
+        super().__init__(**kwargs)
+        self.learning_rate = learning_rate
 
-        X : ndarray of shape (n_samples, n_features)
-            Training data.
+    def _build(self, base, n_estimators):
+        kwargs = dict(estimator=base, n_estimators=n_estimators,
+                      learning_rate=self.learning_rate,
+                      random_state=self.random_state)
+        try:
+            return AdaBoostClassifier(algorithm='SAMME', **kwargs)
+        except TypeError:       # pragma: no cover - sklearn >= 1.8 dropped the arg
+            return AdaBoostClassifier(**kwargs)
 
-        y : ndarray of shape (n_samples,)
-            Training labels.
+    def predict(self, X):
+        """Alpha-weighted vote, i.e. the boosting algorithm's own rule."""
+        check_is_fitted(self, "ensemble_")
+        X = check_array(X)
+        if X.shape[1] != self.n_features_in_:
+            raise ValueError("X has %d features, but SPBoDF was fitted with %d"
+                             % (X.shape[1], self.n_features_in_))
+        return self.ensemble_.predict(self._scale(X, fitting=False))
 
-        sample_weight : ndarray of shape (n_samples,)
-            Sample weights for the current boosting round.
+    def decision_function(self, X):
+        check_is_fitted(self, "ensemble_")
+        X = check_array(X)
+        return self.ensemble_.decision_function(self._scale(X, fitting=False))
 
-        rng : numpy.random.Generator
-            Random number generator for reproducibility.
+    @property
+    def estimator_weights_(self):
+        check_is_fitted(self, "ensemble_")
+        return self.ensemble_.estimator_weights_
 
-        Returns
-        -------
-        sample_weight : ndarray
-            Updated sample weights.
-
-        estimator_weight : float
-            Weight of the trained estimator.
-
-        estimator_error : float
-            Error rate of the trained estimator.
-
-        selected_columns : list
-            List of feature indices selected during this round.
-        """
-        # Create a new tree estimator
-        estimator = tree()
-        # print(f"iboost: {iboost}")
-
-        # Bootstrap sampling with replacement
-        row_indices = rng.choice(np.arange(X.shape[0]), size=X.shape[0], replace=True, p=sample_weight)
-        X_sampled, y_sampled = X[row_indices], y[row_indices]
-
-        # Identify valid features (non-constant)
-        valid_features = [
-            i for i in range(X_sampled.shape[1]) if len(np.unique(X_sampled[:, i])) > 1
-        ]
-        X_sampled = X_sampled[:, valid_features]
-
-        # Compute maximal_leaves dynamically if not explicitly set
-        if self.maximal_leaves is None:
-            maximal_leaves = int(2 * np.sqrt(len(X_sampled)) * 0.3333)
-        else:
-            maximal_leaves = self.maximal_leaves
-
-        # Train the SVR tree
-        estimator.fit_sv(
-            X_sampled, y_sampled, self.pen, weight=self.weight, maximal_leaves=maximal_leaves
-        )
-
-        # Predict and calculate error
-        y_pred = estimator.predict(X[:, valid_features])
-        incorrect = y_pred != y
-        estimator_error = np.average(incorrect, weights=sample_weight)
-
-        # Handle edge cases for error
-        if estimator_error == 0 or estimator_error >= 1.0 - (1.0 / len(self.classes_)):
-            return None, None, None, None, None
-
-        # Compute weight of the estimator
-        estimator_weight = 0.5 * np.log((1.0 - estimator_error) / estimator_error)
-
-        # Update sample weights
-        sample_weight *= np.exp(estimator_weight * (2 * incorrect - 1)) * (sample_weight > 0)
-
-        return sample_weight, estimator_weight, estimator_error, valid_features, estimator
-
-
+    @property
+    def estimator_errors_(self):
+        check_is_fitted(self, "ensemble_")
+        return self.ensemble_.estimator_errors_
