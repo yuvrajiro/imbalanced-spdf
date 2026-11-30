@@ -5,19 +5,15 @@ imbalanced_spdf 1.0.0
 ---------------------
 
 The first stable release. The public API is now the scikit-learn one, the growth
-engine has a compiled kernel, and the 0.0.18 estimators are preserved so published
-results stay reproducible.
+engine has a compiled kernel, and the threshold scan runs as a compiled
+extension.
 
 **New estimators**
 
 - ``SVRTree`` -- a scikit-learn estimator over the shape-penalized growth
   engine, usable in ``Pipeline``, ``GridSearchCV`` and ``cross_val_score``.
 - ``SPBaDF`` and ``SPBoDF`` are now built on scikit-learn's
-  ``BaggingClassifier`` and ``AdaBoostClassifier``. They do not reproduce the
-  0.0.18 results: scikit-learn seeds its bootstrap differently, and AdaBoost
-  reweights where the old boosting resampled. Install
-  ``imbalanced-spdf==0.0.18`` to reproduce published numbers; it pins
-  ``numpy~=1.24`` and so needs Python 3.11 or earlier.
+  ``BaggingClassifier`` and ``AdaBoostClassifier``.
 
 **New options**
 

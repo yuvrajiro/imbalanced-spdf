@@ -197,7 +197,7 @@ pip install pytest
 python -m pytest tests/          # run from the project root
 ```
 
-275 tests, including golden values pinning the 0.0.18 model output, Cython-vs-NumPy
+205 tests, including golden values pinning the model output, Cython-vs-NumPy
 equivalence checks, and the full `growth_policy × split_search` matrix. The suite is
 verified on Python 3.9 / NumPy 1.24 / scikit-learn 1.5 and on Python 3.11 / NumPy 2.4 /
 scikit-learn 1.9.
@@ -211,23 +211,10 @@ imbalanced_spdf/       the package (import as `imbalanced_spdf`)
   ensemble.py          SPBaDF, SPBoDF
   _scan.pyx            Cython kernel for the threshold scan
 examples/quickstart.py
-tests/                 242 tests
+tests/                 205 tests
 docs/                  Sphinx sources (ReadTheDocs)
 setup.py               builds the Cython extension
 ```
-
-## Reproducing 0.0.18
-
-The new ensembles do **not** reproduce 0.0.18: scikit-learn seeds its bootstrap
-differently, and AdaBoost reweights where the old boosting resampled. Install the
-original release to reproduce published numbers:
-
-```bash
-pip install imbalanced-spdf==0.0.18
-```
-
-It pins `numpy~=1.24`, which has no wheels for Python 3.12 or later, so use a
-Python 3.11 or earlier environment.
 
 ## Dataset details
 

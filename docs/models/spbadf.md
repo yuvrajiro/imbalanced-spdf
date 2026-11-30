@@ -36,15 +36,3 @@ Everything in the {doc}`shared reference <../models>`, plus `n_estimators`,
 `max_features` is per-split, as in a random forest — not column subsampling of the whole
 tree. The ensemble does not subsample columns.
 
-## Reproducing 0.0.18
-
-The current ensembles do **not** reproduce 0.0.18: scikit-learn seeds its bootstrap
-differently, and AdaBoost reweights where the old boosting resampled. To reproduce
-published numbers, install the original release:
-
-```bash
-pip install imbalanced-spdf==0.0.18
-```
-
-It pins `numpy~=1.24`, which has no wheels for Python 3.12 or later, so use a
-Python 3.11 or earlier environment.

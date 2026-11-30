@@ -18,10 +18,9 @@ Built on scikit-learn's `AdaBoostClassifier` with `algorithm='SAMME'`, over
 
 ## Reweighting, not resampling
 
-The 0.0.18 implementation **resampled** according to the sample weights, drawing a new
-training set each round. SAMME instead passes `sample_weight` straight to
-`SVRTree.fit`. That is a different estimator, not a reimplementation, so it does not
-reproduce the 0.0.18 numbers.
+SAMME passes `sample_weight` straight to `SVRTree.fit` rather than drawing a new
+training set each round, so every tree sees the whole sample with the current round's
+weights applied.
 
 :::{admonition} A bug this surfaced
 :class: note
@@ -57,15 +56,3 @@ Two fitted attributes come from AdaBoost:
 | `estimator_weights_` | per-round $\alpha$ |
 | `estimator_errors_` | per-round weighted error |
 
-## Reproducing 0.0.18
-
-The current ensembles do **not** reproduce 0.0.18: scikit-learn seeds its bootstrap
-differently, and AdaBoost reweights where the old boosting resampled. To reproduce
-published numbers, install the original release:
-
-```bash
-pip install imbalanced-spdf==0.0.18
-```
-
-It pins `numpy~=1.24`, which has no wheels for Python 3.12 or later, so use a
-Python 3.11 or earlier environment.
