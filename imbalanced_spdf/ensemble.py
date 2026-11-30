@@ -11,11 +11,23 @@ import warnings
 
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin
+import sklearn
 from sklearn.ensemble import AdaBoostClassifier, BaggingClassifier
 from sklearn.utils.multiclass import unique_labels
 from sklearn.utils.validation import check_array, check_is_fitted, check_X_y
 
 from ._classes import SVRTree
+
+
+def _parse_sklearn_version():
+    parts = []
+    for piece in sklearn.__version__.split(".")[:2]:
+        digits = "".join(c for c in piece if c.isdigit())
+        parts.append(int(digits) if digits else 0)
+    return tuple(parts)
+
+
+_SKLEARN_VERSION = _parse_sklearn_version()
 from .tree import tree
 
 __all__ = ["SPBaDF", "SPBoDF"]
@@ -262,10 +274,15 @@ class SPBoDF(_BaseSPDF):
         kwargs = dict(estimator=base, n_estimators=n_estimators,
                       learning_rate=self.learning_rate,
                       random_state=self.random_state)
-        try:
+        ## `algorithm` has a three-stage history: on sklearn < 1.6 it defaults
+        ## to the deprecated SAMME.R, so SAMME must be requested explicitly;
+        ## 1.6 and 1.7 keep the argument but ignore it and raise a
+        ## FutureWarning if it is passed; 1.8 removed it. Passing it
+        ## unconditionally therefore warns on 1.6-1.7, which a try/except on
+        ## TypeError does not catch.
+        if _SKLEARN_VERSION < (1, 6):
             return AdaBoostClassifier(algorithm='SAMME', **kwargs)
-        except TypeError:       # pragma: no cover - sklearn >= 1.8 dropped the arg
-            return AdaBoostClassifier(**kwargs)
+        return AdaBoostClassifier(**kwargs)
 
     def predict(self, X):
         """Alpha-weighted vote, i.e. the boosting algorithm's own rule."""
