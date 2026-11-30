@@ -33,7 +33,7 @@ extensions = [
     "sphinx.ext.viewcode",       # [source] links
     "sphinx.ext.intersphinx",
     "sphinx.ext.mathjax",
-    "myst_nb",                   # Markdown pages + stored-output .ipynb
+    "myst_parser",               # Markdown pages
     "sphinx_design",             # grids / cards on the interior pages
     "sphinx_copybutton",         # copy button on code blocks
 ]
@@ -41,20 +41,12 @@ extensions = [
 templates_path = ["_templates"]
 exclude_patterns = [
     "_build", "Thumbs.db", ".DS_Store", "examples/.ipynb_checkpoints",
-    # Scratch notebooks that were never tracked; they live on beside the two
-    # curated ones in examples/ and would otherwise be picked up by the glob.
     "user_guide",
     # Figure-generation script, not a document.
     "_figures",
     "_ext",
 ]
-# .rst stays default; myst_nb registers .md and .ipynb.
-
-# -- MyST-NB (notebooks) -----------------------------------------------------
-# The example notebooks are committed with their outputs, so the docs build
-# renders the stored results instead of re-running them.
-nb_execution_mode = "off"
-nb_merge_streams = True
+# .rst stays default; myst_parser registers .md.
 
 # -- Autodoc / autosummary ---------------------------------------------------
 autosummary_generate = True
