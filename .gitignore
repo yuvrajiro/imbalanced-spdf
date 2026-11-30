@@ -20,6 +20,7 @@ imbalanced_spdf.egg-info
 imbalanced_spdf.egg-info
 imbalanced_spdf.egg-info
 dist
+build
 
 # Build artifacts (Cython kernel)
 build/

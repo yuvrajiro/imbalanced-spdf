@@ -7,7 +7,7 @@
 [![Cython](https://img.shields.io/badge/Cython-accelerated-ffd43b?logo=cython&logoColor=black)](https://cython.org)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-compatible-f7931e?logo=scikitlearn&logoColor=white)](https://scikit-learn.org)
 [![Docs](https://img.shields.io/readthedocs/imbalanced-spdf?logo=readthedocs&logoColor=white)](https://imbalanced-spdf.readthedocs.io)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/yuvrajiro/imbalanced-spdf/blob/main/LICENSE)
 
 **Shape Penalized Decision Forests for Imbalanced Data Classification**
 
@@ -107,7 +107,7 @@ bag.predict(X)              # class labels
 bag.predict_proba(X)        # vote fraction: k / n_estimators, exactly
 ```
 
-See [`examples/quickstart.py`](examples/quickstart.py) for one example per class.
+See [`examples/quickstart.py`](https://github.com/yuvrajiro/imbalanced-spdf/blob/main/examples/quickstart.py) for one example per class.
 
 ## Split search
 
@@ -279,7 +279,7 @@ If you use imbalanced-spdf in your research, please cite the paper:
 }
 ```
 
-See also [`CITATION.cff`](CITATION.cff), which GitHub reads for its "Cite this
+See also [`CITATION.cff`](https://github.com/yuvrajiro/imbalanced-spdf/blob/main/CITATION.cff), which GitHub reads for its "Cite this
 repository" button.
 
 ## References
@@ -289,4 +289,4 @@ repository" button.
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT — see [`LICENSE`](https://github.com/yuvrajiro/imbalanced-spdf/blob/main/LICENSE).

@@ -17,7 +17,7 @@ is exactly where overfitting hides.
 
 `pen` is $\alpha_n$ and `weight` is $\lambda$, the minority-class multiplier.
 
-## The four estimators
+## The three estimators
 
 ::::{grid} 1 2 2 2
 :gutter: 3

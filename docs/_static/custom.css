@@ -1,89 +1,478 @@
-/* imbalanced-spdf — pydata-sphinx-theme accent overrides
-   (forest green for the partition, coral for the minority region) */
+/* ===========================================================================
+   imbalanced-spdf — monochrome editorial
+   ---------------------------------------------------------------------------
+   One small layer over Furo. Rules:
 
-html[data-theme="light"] {
-  --pst-color-primary: #14604B;
-  --pst-color-primary-highlight: #1B7A5F;
-  --pst-color-secondary: #C0471F;
-  --pst-color-link: #1B7A5F;
-  --pst-color-link-hover: #14604B;
-  --pst-color-inline-code: #B04A22;
-  --pst-color-target: #f6e3db;
-}
-html[data-theme="dark"] {
-  --pst-color-primary: #4FBF9C;
-  --pst-color-primary-highlight: #7FD6BB;
-  --pst-color-secondary: #E8734B;
-  --pst-color-link: #5FC7A6;
-  --pst-color-link-hover: #7FD6BB;
-  --pst-color-inline-code: #EE8A62;
-}
+     · no colour, only the black/white/grey ramp
+     · structure from 1px hairlines, never fills, gradients or heavy shadows
+     · every colour goes through a Furo CSS variable, so dark mode is free
+     · motion is a 1–2px lift, nothing else
 
-/* ---- home hero ---- */
-.hero-eyebrow {
-  font-family: var(--pst-font-family-monospace);
-  font-size: .74rem; letter-spacing: .16em; font-weight: 600;
-  color: var(--pst-color-primary-highlight); margin-bottom: .3rem;
+   Typography carries the design: Instrument Serif for display, Inter for
+   text, JetBrains Mono for code.
+   =========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --ed-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  --ed-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --ed-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --ed-radius: 10px;
 }
 
-/* cards a touch tighter */
-.sd-card { border-radius: 12px; transition: transform .16s ease, box-shadow .16s ease; }
-.sd-card:hover { transform: translateY(-2px); }
-.sd-card-title { font-size: 1.02rem; }
-
-/* code blocks: rounded, subtle */
-div.highlight { border-radius: 10px; }
-.bd-content pre { border-radius: 10px; }
-
-/* logo wordmark spacing */
-.navbar-brand .title {
-  font-family: var(--pst-font-family-monospace); font-weight: 700; letter-spacing: -.01em;
+/* Furo declares its palette on `body`, not `:root`, so a custom property that
+   wraps one has to live on `body` too -- define it on `:root` and the inner
+   var() resolves to nothing, the shorthand becomes invalid, and every border
+   silently computes to `0px none`. */
+body {
+  --ed-hairline: 1px solid var(--color-background-border);
 }
 
-/* tables: tabular figures so the benchmark columns line up */
-table.table td, table.table th { font-variant-numeric: tabular-nums; }
-
-/* remove the (now empty) left section-navigation column on every page */
-.bd-sidebar-primary { display: none !important; }
-.bd-main .bd-content { justify-content: center; }
-
-/* ---- hero banner ---- */
-.hero-banner {
-  display: block; width: 100%; height: auto; margin: 0.2rem 0 1.6rem;
-  border-radius: 18px; box-shadow: 0 18px 44px -20px rgba(8, 30, 24, 0.55);
+body,
+.sidebar-drawer,
+.content {
+  font-family: var(--ed-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* ---- the three ensemble cards ---- */
-.model-cards { margin: 0.4rem 0 1.6rem; }
-.model-card {
-  border-radius: 14px; border-top-width: 3px;
-  transition: transform .16s ease, box-shadow .16s ease;
-}
-.model-card:hover { transform: translateY(-3px); }
-.model-card-bag { border-top-color: var(--pst-color-primary); }
-.model-card-boost { border-top-color: var(--pst-color-secondary); }
-.model-card .sd-card-title {
-  font-family: var(--pst-font-family-monospace); font-size: 1.05rem; letter-spacing: -.01em;
-}
-.model-card-bag .sd-card-title { color: var(--pst-color-primary); }
-.model-card-boost .sd-card-title { color: var(--pst-color-secondary); }
-.model-card .sd-card-body > p:first-of-type {   /* the one-line summary */
-  font-family: var(--pst-font-family-monospace); font-size: .92rem;
-  background: var(--pst-color-surface); border: 1px solid var(--pst-color-border);
-  border-radius: 8px; padding: 7px 10px; margin-bottom: .7rem; overflow-x: auto;
+/* --------------------------------------------------------------- headings */
+
+h1 {
+  font-family: var(--ed-serif);
+  font-size: 2.7rem;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  margin-bottom: 1.4rem;
 }
 
-/* ---- performance cards ---- */
-.perf-cards { margin: 1rem 0 1.4rem; }
-.perf-card { text-align: center; border-radius: 14px; }
-.perf-card .sd-card-header {
-  border: 0; background: transparent; padding: 1.1rem 1rem 0;
-  font-size: 2.5rem; font-weight: 780; letter-spacing: -.03em; line-height: 1;
-  color: var(--pst-color-primary); font-variant-numeric: tabular-nums;
+h2 {
+  font-family: var(--ed-sans);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border-bottom: var(--ed-hairline);
+  padding-bottom: 0.42rem;
+  margin-top: 2.9rem;
 }
-.perf-card:nth-child(2) .sd-card-header { color: var(--pst-color-secondary); }
-.perf-card .sd-card-body {
-  color: var(--pst-color-text-muted); font-size: .95rem; padding: .55rem 1rem 1.1rem;
+
+h3 {
+  font-family: var(--ed-sans);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
 }
-.perf-table { font-variant-numeric: tabular-nums; }
-.perf-table td:last-child, .perf-table th:last-child { text-align: right; }
+
+h4, h5, h6 { font-family: var(--ed-sans); font-weight: 600; }
+
+/* Furo's heading anchor: keep it quiet until hover. */
+a.headerlink { opacity: 0; transition: opacity 120ms ease; }
+:hover > a.headerlink { opacity: 0.45; }
+
+/* ---------------------------------------------------------------- sidebar */
+
+.sidebar-brand-text {
+  font-family: var(--ed-serif);
+  font-size: 1.45rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.sidebar-tree .caption {
+  font-family: var(--ed-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-foreground-muted);
+  margin-top: 1.6rem;
+}
+
+.sidebar-tree .reference { font-size: 0.875rem; }
+
+/* ------------------------------------------------------------ code blocks */
+
+code, kbd, samp, pre, .highlight pre { font-family: var(--ed-mono); }
+
+.highlight {
+  border: var(--ed-hairline);
+  border-radius: var(--ed-radius);
+  background: var(--color-background-secondary);
+}
+.highlight pre { padding: 0.95rem 1.05rem; font-size: 0.83rem; line-height: 1.6; }
+
+code.literal {
+  border: var(--ed-hairline);
+  border-radius: 5px;
+  padding: 0.08em 0.36em;
+  font-size: 0.85em;
+  background: var(--color-background-secondary);
+}
+
+/* ----------------------------------------------------------- admonitions */
+
+.admonition, div.admonition {
+  border: var(--ed-hairline);
+  border-radius: var(--ed-radius);
+  box-shadow: none;
+  background: var(--color-background-secondary);
+}
+.admonition > .admonition-title,
+div.admonition > .admonition-title {
+  font-family: var(--ed-sans);
+  font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  background: transparent;
+  border-bottom: var(--ed-hairline);
+}
+/* Furo tints each admonition variant from rules like
+   `.admonition.important > .admonition-title`, which set background-color
+   directly rather than through a variable. Matching that specificity (and
+   relying on source order, since custom.css loads after the theme) flattens
+   every variant without !important. */
+body .admonition[class] > .admonition-title,
+body div.admonition[class] > .admonition-title {
+  background-color: transparent;
+  color: var(--color-foreground-primary);
+}
+body .admonition[class] > .admonition-title::before,
+body div.admonition[class] > .admonition-title::before {
+  background-color: var(--color-foreground-secondary);
+}
+body .admonition[class] {
+  --color-admonition-title: var(--color-foreground-secondary);
+  --color-admonition-title-background: transparent;
+  background-color: var(--color-background-secondary);
+}
+
+/* ---------------------------------------------------------------- tables */
+
+table.docutils {
+  border: var(--ed-hairline);
+  border-radius: var(--ed-radius);
+  border-collapse: separate;
+  border-spacing: 0;
+  /* deliberately NOT overflow:hidden — it clips wide tables on phones */
+}
+table.docutils th {
+  font-family: var(--ed-sans);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-foreground-secondary);
+  background: var(--color-background-secondary);
+  border-bottom: var(--ed-hairline);
+}
+table.docutils td, table.docutils th { border-left: none; border-right: none; }
+table.docutils tr:not(:last-child) td { border-bottom: var(--ed-hairline); }
+
+/* ===========================================================================
+   Landing page
+   =========================================================================== */
+
+/* The H1 exists for <title> and the document outline; the hero replaces it. */
+.ed-hide-h1 h1 {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------- hero */
+
+.ed-hero {
+  position: relative;
+  border: var(--ed-hairline);
+  border-radius: var(--ed-radius);
+  padding: 3.4rem 2.6rem 3rem;
+  margin-bottom: 2.2rem;
+  /* clip, not hidden: `hidden` makes this a scroll container and Furo's
+     floating edit button then narrows the box. */
+  overflow: clip;
+  background-image:
+    linear-gradient(to right, var(--color-background-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-background-border) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center;
+}
+
+/* Fade the grid out behind the text. */
+.ed-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 70% 72% at 50% 46%,
+    var(--color-background-primary) 38%,
+    transparent 100%);
+  pointer-events: none;
+}
+.ed-hero > * { position: relative; }
+
+.ed-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: var(--ed-hairline);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-foreground-secondary);
+  background: var(--color-background-primary);
+  margin-bottom: 1.5rem;
+}
+.ed-eyebrow .ed-ver {
+  font-family: var(--ed-mono);
+  color: var(--color-foreground-primary);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ed-title {
+  font-family: var(--ed-serif);
+  font-size: clamp(2.3rem, 6.2vw, 3.9rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.022em;
+  margin: 0 0 1.1rem;
+  color: var(--color-foreground-primary);
+  /* the hero title is an <h2> for document structure; shed the site-wide
+     h2 rule's hairline and spacing */
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.ed-title em {
+  font-style: italic;
+  color: var(--color-foreground-secondary);
+}
+
+.ed-lead {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--color-foreground-secondary);
+  max-width: 36rem;
+  margin: 0 0 1.9rem;
+}
+
+.ed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.ed-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 8px;
+  padding: 0.6rem 1.15rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid var(--color-foreground-primary);
+  transition: transform 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.ed-btn:hover { transform: translateY(-2px); text-decoration: none; }
+
+.ed-btn-solid {
+  background: var(--color-foreground-primary);
+  color: var(--color-background-primary);
+}
+.ed-btn-solid:hover { color: var(--color-background-primary); }
+
+.ed-btn-ghost {
+  background: transparent;
+  color: var(--color-foreground-primary);
+}
+.ed-btn-ghost:hover { color: var(--color-foreground-primary); }
+
+.ed-pill-code {
+  font-family: var(--ed-mono);
+  font-size: 0.82rem;
+  color: var(--color-foreground-secondary);
+  border: 1px dashed var(--color-background-border);
+  border-radius: 8px;
+  padding: 0.58rem 0.9rem;
+  background: var(--color-background-primary);
+  user-select: all;
+}
+
+/* ------------------------------------------------------------------ cards */
+
+.ed-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 2.2rem 0;
+}
+
+.ed-card {
+  border: var(--ed-hairline);
+  border-radius: var(--ed-radius);
+  padding: 1.35rem 1.4rem 1.5rem;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+.ed-card:hover {
+  border-color: var(--color-foreground-primary);
+  transform: translateY(-1px);
+}
+.ed-card svg {
+  display: block;
+  margin-bottom: 0.85rem;
+  color: var(--color-foreground-primary);
+}
+.ed-card h3 {
+  font-family: var(--ed-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0 0 0.4rem;
+}
+.ed-card p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-foreground-secondary);
+}
+
+/* ---------------------------------------------------------- how it works */
+
+.ed-steps {
+  border: var(--ed-hairline);
+  border-radius: var(--ed-radius);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 1.4rem 0 2.4rem;
+  overflow: clip;
+}
+.ed-step {
+  position: relative;
+  padding: 1.3rem 1.35rem 1.45rem;
+  border-right: var(--ed-hairline);
+}
+.ed-step:last-child { border-right: none; }
+.ed-step-n {
+  font-family: var(--ed-mono);
+  font-size: 0.72rem;
+  color: var(--color-foreground-muted);
+  letter-spacing: 0.08em;
+  display: block;
+  margin-bottom: 0.55rem;
+}
+.ed-step h4 {
+  font-family: var(--ed-serif);
+  font-size: 1.18rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.35rem;
+}
+.ed-step p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--color-foreground-secondary);
+}
+/* the small arrow between steps */
+.ed-step:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -0.52rem;
+  top: 1.25rem;
+  font-size: 0.78rem;
+  color: var(--color-foreground-muted);
+  background: var(--color-background-primary);
+  padding: 0 0.16rem;
+  line-height: 1;
+}
+
+@media (max-width: 900px) {
+  .ed-steps { grid-template-columns: repeat(2, 1fr); }
+  .ed-step:nth-child(2n) { border-right: none; }
+  .ed-step:nth-child(-n + 2) { border-bottom: var(--ed-hairline); }
+  .ed-step:nth-child(2n)::after { content: none; }
+}
+@media (max-width: 640px) {
+  .ed-steps { grid-template-columns: 1fr; }
+  .ed-step { border-right: none; border-bottom: var(--ed-hairline); }
+  .ed-step:last-child { border-bottom: none; }
+  .ed-step::after { content: none !important; }
+  .ed-hero { padding: 2.3rem 1.3rem 2.1rem; }
+  .ed-actions { gap: 0.5rem; }
+  .ed-btn, .ed-pill-code { width: 100%; justify-content: center; text-align: center; }
+}
+
+/* ----------------------------------------------------------------- figure */
+
+.ed-figure {
+  border: var(--ed-hairline);
+  border-radius: var(--ed-radius);
+  padding: 1.3rem 1.3rem 0.9rem;
+  margin: 1.6rem 0 2.2rem;
+}
+.ed-figure img { display: block; width: 100%; height: auto; }
+.ed-figure figcaption {
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: var(--ed-hairline);
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--color-foreground-secondary);
+}
+/* the plot is drawn in ink on transparent; invert it for dark mode */
+body[data-theme="dark"] .ed-figure img { filter: invert(1) hue-rotate(180deg); }
+@media (prefers-color-scheme: dark) {
+  body:not([data-theme="light"]) .ed-figure img { filter: invert(1) hue-rotate(180deg); }
+}
+
+/* --------------------------------------------------------------- citation */
+
+.ed-cite {
+  font-family: var(--ed-serif);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  border-left: 2px solid var(--color-foreground-primary);
+  background: var(--color-background-secondary);
+  border-radius: 0 var(--ed-radius) var(--ed-radius) 0;
+  padding: 1.15rem 1.4rem;
+  margin: 1.4rem 0 1rem;
+  color: var(--color-foreground-primary);
+}
+.ed-cite .ed-cite-meta {
+  display: block;
+  margin-top: 0.5rem;
+  font-family: var(--ed-mono);
+  font-size: 0.78rem;
+  color: var(--color-foreground-secondary);
+}
+
+/* ----------------------------------------------------------------- footer */
+
+/* Hide "Made with Sphinx and @pradyunsg's Furo" without touching the
+   copyright line: the credit is a bare text node, so it cannot be selected
+   directly -- zero the container's font size and restore it on the child. */
+.bottom-of-page .left-details { font-size: 0; }
+/* concrete size, not var(--font-size--small): that variable does not exist in
+   Furo, so the declaration would be invalid and the copyright would inherit
+   the 0 above and vanish along with the credit. */
+.bottom-of-page .left-details .copyright,
+.bottom-of-page .left-details .last-updated {
+  font-size: 0.8125rem;
+  color: var(--color-foreground-muted);
+}
+
+/* ------------------------------------------------------------ small print */
+
+@media (max-width: 480px) {
+  h1 { font-size: 2.1rem; }
+  .ed-lead { font-size: 1rem; }
+}

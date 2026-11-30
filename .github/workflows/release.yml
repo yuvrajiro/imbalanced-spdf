@@ -1,24 +1,53 @@
-name: Build and publish to PyPI
+name: Release to PyPI
 
-# Runs when you publish a GitHub Release. It builds binary wheels for the common
-# platforms + a source distribution, then uploads them to PyPI using the
-# PYPI_API_TOKEN repository secret.
+# Release process, once this is set up:
 #
-# Setup once:
-#   1. Create a PyPI API token at https://pypi.org/manage/account/token/
-#   2. Add it in GitHub -> Settings -> Secrets and variables -> Actions
-#      as a secret named  PYPI_API_TOKEN
+#   1. bump __version__ in imbalanced_spdf/__init__.py   (the only place it lives)
+#   2. update docs/release_notes.rst, commit, push
+#   3. git tag -a v1.0.1 -m "release notes go here" && git push origin v1.0.1
 #
-# Then: bump the version, push, and publish a Release on GitHub.
+# This workflow then builds wheels for every supported platform plus an sdist,
+# uploads them to PyPI, and opens a GitHub Release whose body is the tag
+# message. Running it manually (workflow_dispatch) is a dry run: it builds and
+# checks everything but publishes nothing.
+#
+# One-time setup: create a PyPI API token and add it as the repository secret
+# PYPI_API_TOKEN under Settings -> Secrets and variables -> Actions.
 
 on:
-  release:
-    types: [published]
-  workflow_dispatch: {}   # lets you dry-run the build (no publish) manually
+  push:
+    tags: ["v*"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write        # needed to create the GitHub Release
 
 jobs:
-  build_wheels:
+  # Fail in ~20 seconds on a mistyped tag rather than after a full wheel matrix.
+  check:
+    name: Tag matches __version__
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compare tag to the packaged version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          PKG=$(python -c "import re, pathlib; \
+            print(re.search(r'''__version__\s*=\s*['\"]([^'\"]+)''', \
+            pathlib.Path('imbalanced_spdf/__init__.py').read_text()).group(1))")
+          TAG="${GITHUB_REF_NAME#v}"
+          echo "packaged: $PKG   tag: $TAG"
+          if [ "$PKG" != "$TAG" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match __version__ = $PKG."
+            exit 1
+          fi
+
+  wheels:
     name: Wheels · ${{ matrix.os }}
+    needs: check
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -33,31 +62,65 @@ jobs:
           name: wheels-${{ matrix.os }}
           path: ./wheelhouse/*.whl
 
-  build_sdist:
+  sdist:
     name: Source distribution
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build sdist
-        run: pipx run build --sdist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          python -m pip install --upgrade pip build twine
+          python -m build --sdist
+          twine check --strict dist/*
       - uses: actions/upload-artifact@v4
         with:
           name: sdist
           path: dist/*.tar.gz
 
   publish:
-    name: Publish to PyPI
-    needs: [build_wheels, build_sdist]
+    name: Publish to PyPI and open the Release
+    needs: [wheels, sdist]
+    if: startsWith(github.ref, 'refs/tags/v')   # never on a manual dry run
     runs-on: ubuntu-latest
-    # only publish for a real Release, not for manual dry-runs
-    if: github.event_name == 'release'
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
-      - name: Publish
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check the collected artifacts
+        run: |
+          python -m pip install --upgrade twine
+          ls -l dist
+          twine check --strict dist/*
+
+      - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           password: ${{ secrets.PYPI_API_TOKEN }}
           packages-dir: dist
+
+      # The tag message becomes the Release body, so the notes live in git
+      # history rather than only in the GitHub UI. A full clone is needed:
+      # a shallow one does not carry the annotated tag's message.
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+          fetch-depth: 0
+      - name: Release notes from the tag message
+        run: |
+          cd repo
+          git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > ../release_notes.md
+          echo "--- notes ---"; cat ../release_notes.md
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          body_path: release_notes.md

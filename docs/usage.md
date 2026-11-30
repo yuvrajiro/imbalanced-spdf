@@ -10,7 +10,7 @@ exactly as they ran.
 :link: usage/decision_boundary
 :link-type: doc
 
-CART, a random forest and all four shape-penalized estimators on the same spirals,
+CART, a random forest and all three shape-penalized estimators on the same spirals,
 across three imbalance ratios and an identical leaf budget. The most direct way to see
 what the penalty does to a decision set — and where it fails if `weight` is left behind.
 :::
@@ -23,7 +23,7 @@ The same comparison scored rather than drawn: F1, balanced accuracy and G-mean o
 synthetic problems as the minority thins.
 :::
 
-:::{grid-item-card} The four estimators
+:::{grid-item-card} The three estimators
 :link: usage/ensembles
 :link-type: doc
 
