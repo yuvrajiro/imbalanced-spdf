@@ -174,6 +174,7 @@ page.
 
 installation
 quickstart
+usage
 models
 ```
 
