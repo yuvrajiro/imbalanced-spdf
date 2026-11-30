@@ -219,6 +219,22 @@ Per-leaf attributes on a fitted `tree_`: `class_label`, `majority_label`,
 | $\tilde{I}$ | signed impurity | `tree.Compute_SignImpu` |
 | $\mathrm{Risk}(T)$ | $\tilde{I} + \alpha_n \, S/V$ | minimised by `tree.fit_sv` |
 
+## What is next
+
+A future release will add an **extremely randomized** variant of the bagged forest.
+Instead of searching every candidate threshold, each split threshold is drawn at
+random, which is the same change that separates `ExtraTreesClassifier` from a random
+forest.
+
+Two benefits are expected. Randomizing the split search perturbs how each tree is
+built, so the trees in an ensemble end up less alike, and an ensemble of less
+correlated trees can be more accurate than the sum of its individually weaker
+members. It is also cheaper to fit, since the candidate scan is the expensive part of
+growing a shape-penalized tree.
+
+Whether that trade pays off depends on the problem, and quantifying when it does is
+the subject of work accompanying the next release. It is not part of 1.0.0.
+
 ```{toctree}
 :hidden:
 
