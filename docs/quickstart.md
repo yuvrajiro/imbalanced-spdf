@@ -88,12 +88,13 @@ pipe.fit(Xtr, ytr).score(Xte, yte)
 
 ## Reproducing 0.0.18
 
-The current ensembles do not reproduce 0.0.18 — scikit-learn seeds its bootstrap
-differently, and AdaBoost reweights where the old boosting resampled. The original
-implementations are preserved:
+The current ensembles do **not** reproduce 0.0.18: scikit-learn seeds its bootstrap
+differently, and AdaBoost reweights where the old boosting resampled. To reproduce
+published numbers, install the original release:
 
-```python
-from imbalanced_spdf import SPBaDFLegacy, SPBoDFLegacy
-
-old = SPBaDFLegacy(n_trees=40, weight=2, pen=0.01, random_state=23).fit(Xtr, ytr)
+```bash
+pip install imbalanced-spdf==0.0.18
 ```
+
+It pins `numpy~=1.24`, which has no wheels for Python 3.12 or later, so use a
+Python 3.11 or earlier environment.

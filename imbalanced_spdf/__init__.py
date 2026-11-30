@@ -5,10 +5,9 @@ __email__ = 'yuvrajiro@gmail.com'
 __version__ = '1.0.0'
 
 from ._classes import SVRTree
-from ._legacy import SPBaDFLegacy, SPBoDFLegacy
 from .ensemble import SPBaDF, SPBoDF
 from .tree import HAVE_CYTHON_KERNEL, tree
 
 __all__ = ["SVRTree", "SPBaDF", "SPBoDF",
-           "SPBaDFLegacy", "SPBoDFLegacy", "tree",
+           "tree",
            "HAVE_CYTHON_KERNEL"]

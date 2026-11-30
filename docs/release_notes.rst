@@ -15,9 +15,9 @@ results stay reproducible.
 - ``SPBaDF`` and ``SPBoDF`` are now built on scikit-learn's
   ``BaggingClassifier`` and ``AdaBoostClassifier``. They do not reproduce the
   0.0.18 results: scikit-learn seeds its bootstrap differently, and AdaBoost
-  reweights where the old boosting resampled. The 0.0.18 implementations are
-  preserved as ``SPBaDFLegacy`` and ``SPBoDFLegacy`` for anyone reproducing
-  published numbers.
+  reweights where the old boosting resampled. Install
+  ``imbalanced-spdf==0.0.18`` to reproduce published numbers; it pins
+  ``numpy~=1.24`` and so needs Python 3.11 or earlier.
 
 **New options**
 

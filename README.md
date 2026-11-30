@@ -32,12 +32,10 @@ SVRTree                       scikit-learn estimator over the engine
 │
 ├── SPBaDF                    bagging          BaggingClassifier, bootstrap=True
 └── SPBoDF                    boosting         AdaBoostClassifier, SAMME
-
-SPBaDFLegacy / SPBoDFLegacy   the 0.0.18 implementations, kept verbatim
 ```
 
 `SVRTree` is a full scikit-learn estimator — it works in `Pipeline`, `GridSearchCV`
-and `cross_val_score`, and accepts `sample_weight`. The three ensembles share one
+and `cross_val_score`, and accepts `sample_weight`. Both ensembles share one
 parameter surface and all expose `predict_proba` as an **unweighted vote fraction**
 (trees voting for a class ÷ trees voting).
 
@@ -211,7 +209,6 @@ imbalanced_spdf/       the package (import as `imbalanced_spdf`)
   tree.py              the growth engine: nodes, fit_sv, surface_funs
   _classes.py          SVRTree
   ensemble.py          SPBaDF, SPBoDF
-  _legacy.py           the 0.0.18 implementations
   _scan.pyx            Cython kernel for the threshold scan
 examples/quickstart.py
 tests/                 242 tests
@@ -222,12 +219,15 @@ setup.py               builds the Cython extension
 ## Reproducing 0.0.18
 
 The new ensembles do **not** reproduce 0.0.18: scikit-learn seeds its bootstrap
-differently, and AdaBoost reweights where the old boosting resampled. The original
-implementations are preserved verbatim:
+differently, and AdaBoost reweights where the old boosting resampled. Install the
+original release to reproduce published numbers:
 
-```python
-from imbalanced_spdf import SPBaDFLegacy, SPBoDFLegacy
+```bash
+pip install imbalanced-spdf==0.0.18
 ```
+
+It pins `numpy~=1.24`, which has no wheels for Python 3.12 or later, so use a
+Python 3.11 or earlier environment.
 
 ## Dataset details
 

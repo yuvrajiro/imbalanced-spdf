@@ -5,8 +5,6 @@ Two estimators over the same base tree:
     SPBaDF   bagging                (BaggingClassifier, bootstrap=True)
     SPBoDF   boosting               (AdaBoostClassifier, SAMME)
 
-The 0.0.18 hand-rolled implementations are preserved in _legacy.py; see the
-note there on why these do not reproduce them.
 """
 
 import warnings

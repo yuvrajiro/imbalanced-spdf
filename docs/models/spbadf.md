@@ -38,11 +38,13 @@ tree. The ensemble does not subsample columns.
 
 ## Reproducing 0.0.18
 
-This does not reproduce the old `SPBaDF`: scikit-learn seeds its bootstrap differently.
-The original is preserved:
+The current ensembles do **not** reproduce 0.0.18: scikit-learn seeds its bootstrap
+differently, and AdaBoost reweights where the old boosting resampled. To reproduce
+published numbers, install the original release:
 
-```python
-from imbalanced_spdf import SPBaDFLegacy
-
-old = SPBaDFLegacy(n_trees=40, weight=2, pen=0.01, random_state=23).fit(X, y)
+```bash
+pip install imbalanced-spdf==0.0.18
 ```
+
+It pins `numpy~=1.24`, which has no wheels for Python 3.12 or later, so use a
+Python 3.11 or earlier environment.

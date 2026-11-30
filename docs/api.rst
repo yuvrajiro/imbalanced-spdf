@@ -14,8 +14,6 @@ Overview
    SVRTree
    SPBaDF
    SPBoDF
-   SPBaDFLegacy
-   SPBoDFLegacy
 
 Tree
 ----
@@ -45,19 +43,6 @@ after a fit, and it is where ``leaf_label`` and the per-leaf attributes live.
 .. autoclass:: tree
    :members: fit_sv, predict, predict_proportion, surface_funs, data_standardize
    :undoc-members:
-
-Legacy implementations
-----------------------
-
-The 0.0.18 ensembles, kept so published results stay reproducible. The current
-estimators do not reproduce them: scikit-learn seeds its bootstrap differently, and
-AdaBoost reweights where these resampled.
-
-.. autoclass:: SPBaDFLegacy
-   :members:
-
-.. autoclass:: SPBoDFLegacy
-   :members:
 
 Compiled kernel
 ---------------

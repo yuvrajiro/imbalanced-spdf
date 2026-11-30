@@ -67,7 +67,7 @@ moved::
    pip install -e ".[dev]"
    python -m pytest tests -q
 
-The golden values in ``tests/test_tree.py`` and ``tests/test_legacy_ensemble.py`` pin
+The golden values in ``tests/test_tree.py`` pin
 the fitted model output. A change there means the model changed — which is either a bug
 or a deliberate decision that belongs in the release notes, never something to
 regenerate away.

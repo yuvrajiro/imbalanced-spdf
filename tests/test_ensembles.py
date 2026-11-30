@@ -3,8 +3,6 @@
     SPBaDF   bagging              BaggingClassifier, bootstrap=True
     SPBoDF   boosting             AdaBoostClassifier, SAMME
 
-The 0.0.18 implementations live in _legacy.py and are pinned separately by
-test_legacy_ensemble.py; these deliberately do not reproduce them.
 """
 
 import warnings
